@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тамагочи: Кошка Сара 2.0 (Графика)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&display=swap');
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #1a1a24;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Сама комната */
+        #room {
+            background: linear-gradient(180deg, #f7d1d1 0%, #f7d1d1 60%, #d4a373 60%, #d4a373 100%);
+            border-radius: 25px;
+            padding: 20px;
+            width: 450px;
+            height: 650px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+            border: 8px solid #332b2b;
+        }
+
+        /* Окно на фоне */
+        .window {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            width: 120px;
+            height: 150px;
+            background: linear-gradient(180deg, #87CEEB, #E0F6FF);
+            border: 8px solid #fff;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 1;
+        }
+        .window::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 0; right: 0; height: 6px;
+            background: #fff;
+        }
+        .window::before {
+            content: '';
+            position: absolute;
+            left: 50%; top: 0; bottom: 0; width: 6px;
+            background: #fff;
+        }
+
+        /* UI Панель сверху */
+        .ui-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(5px);
+            padding: 15px;
+            border-radius: 15px;
+            width: 90%;
+            z-index: 10;
+            margin-top: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            color: #333;
+        }
+
+        .stat-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-weight: 800;
+            font-size: 14px;
+        }
+        .stat-row:last-child { margin-bottom: 0; }
+
+        .stat-icon { font-size: 18px; margin-right: 8px; width: 25px; text-align: center; }
+        
+        .bar-bg {
+            flex-grow: 1;
+            height: 12px;
+            background: #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-left: 10px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.4s ease;
+        }
+        #bar-hunger { background: linear-gradient(90deg, #ff8a8a, #ff4d4d); }
+        #bar-clean { background: linear-gradient(90deg, #8aff8a, #4dff4d); }
+
+        /* Облачко с мыслями */
+        #speech-bubble {
+            background: white;
+            color: #333;
+            padding: 12px 18px;
+            border-radius: 20px;
+            margin-top: 20px;
+            font-weight: 800;
+            font-size: 14px;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            min-width: 200px;
+            animation: float 3s ease-in-out infinite;
+        }
+        #speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 10px 10px 0;
+            border-style: solid;
+            border-color: white transparent transparent transparent;
+        }
+
+        /* Место для кошки */
+        #cat-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            z-index: 5;
+            margin-top: auto;
+            margin-bottom: 20px;
+        }
+
+        /* Кошка SVG */
+        #cat-svg {
+            width: 280px;
+            height: auto;
+            filter: drop-shadow(0px 10px 15px rgba(0,0,0,0.3));
+            animation: breathe 3s ease-in-out infinite;
+            transition: transform 0.3s;
+        }
+
+        /* Аксессуары */
+        .accessory { display: none; }
+        .accessory.active { display: block; }
+
+        /* Кнопки */
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            width: 90%;
+            z-index: 10;
+        }
+
+        button {
+            background: #fff;
+            border: none;
+            padding: 12px 0;
+            border-radius: 12px;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #bbb;
+            transition: 0.1s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        button:hover { background: #f0f0f0; }
+        button:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #bbb;
+        }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Магазин */
+        .shop {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            z-index: 10;
+        }
+        .shop button {
+            font-size: 14px;
+            padding: 8px 12px;
+            font-weight: 800;
+            color: #333;
+        }
+        
+        /* Эффекты */
+        #poop {
+            position: absolute;
+            bottom: 20px;
+            left: 40px;
+            font-size: 40px;
+            cursor: pointer;
+            display: none;
+            z-index: 10;
+            animation: shake 0.5s infinite;
+        }
+
+        #coin-counter {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: #ffd700;
+            color: #333;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 800;
+            z-index: 10;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        /* Экраны */
+        #death-screen {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(5px);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            border-radius: 20px;
+            text-align: center;
+        }
+        #death-screen h1 { color: #ff4d4d; font-size: 60px; margin: 0; text-shadow: 0 0 20px #ff4d4d; }
+
+        /* Анимации */
+        @keyframes breathe {
+            0%, 100% { transform: translateY(0) scaleY(1); }
+            50% { transform: translateY(-5px) scaleY(1.02); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: rotate(0); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+        .blink { animation: blink-anim 4s infinite; }
+        @keyframes blink-anim {
+            0%, 96%, 98% { transform: scaleY(1); }
+            97% { transform: scaleY(0.1); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="room">
+    <div class="window"></div>
+    <div id="coin-counter">🪙 Монеты: <span id="coins">0</span></div>
+
+    <div class="ui-panel">
+        <div class="stat-row">
+            <span class="stat-icon">🍖</span>
+            <div class="bar-bg"><div id="bar-hunger" class="bar-fill" style="width: 100%;"></div></div>
+        </div>
+        <div class="stat-row">
+            <span class="stat-icon">🧼</span>
+            <div class="bar-bg"><div id="bar-clean" class="bar-fill" style="width: 100%;"></div></div>
+        </div>
+    </div>
+
+    <div id="speech-bubble">Мяу! Я Сара. Я нарисована кодом и готова к приключениям!</div>
+
+    <div id="cat-container">
+        <div id="poop" onclick="cleanPoop()">💩</div>
+        
+        <!-- НАРИСОВАННАЯ КОШКА (SVG) -->
+        <svg id="cat-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+            <!-- Тень под кошкой -->
+            <ellipse cx="150" cy="280" rx="90" ry="15" fill="rgba(0,0,0,0.2)"/>
+            
+            <!-- Хвост -->
+            <path d="M 230 250 Q 280 250 270 180 Q 260 150 250 160 Q 260 210 220 230" fill="#f4f4f4" stroke="#d1d1d1" stroke-width="2"/>
+            
+            <!-- Тело -->
+            <path d="M 70 270 Q 50 180 90 140 Q 150 120 210 140 Q 250 180 230 270 Z" fill="#ffffff" />
+            <!-- Пузико (тень) -->
+            <path d="M 100 270 Q 90 200 130 180 Q 150 190 170 180 Q 210 200 200 270 Z" fill="#f0f0f0" />
+
+            <!-- Лапки -->
+            <ellipse cx="110" cy="260" rx="25" ry="15" fill="#ffffff" stroke="#e0e0e0" stroke-width="2"/>
+            <ellipse cx="190" cy="260" rx="25" ry="15" fill="#ffffff" stroke="#e0e0e0" stroke-width="2"/>
+
+            <!-- Уши -->
+            <polygon points="80,110 50,50 120,80" fill="#d2a679" />
+            <polygon points="85,105 65,70 110,85" fill="#fcd5ce" />
+            
+            <polygon points="220,110 250,50 180,80" fill="#d2a679" />
+            <polygon points="215,105 235,70 190,85" fill="#fcd5ce" />
+
+            <!-- Голова -->
+            <ellipse cx="150" cy="140" rx="70" ry="60" fill="#ffffff" />
+            
+            <!-- Маска на лице (колор-поинт) -->
+            <path d="M 80 140 Q 80 80 150 80 Q 220 80 220 140 Q 200 150 180 130 Q 150 160 120 130 Q 100 150 80 140 Z" fill="#a67c52" />
+            
+            <!-- Нос и морда -->
+            <ellipse cx="150" cy="165" rx="25" ry="18" fill="#ffffff" />
+            <path d="M 145 155 L 155 155 L 150 162 Z" fill="#ffb3c6" />
+            
+            <!-- Ротик -->
+            <path d="M 150 162 Q 140 170 135 165 M 150 162 Q 160 170 165 165" stroke="#555" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+            <!-- Глаза (с анимацией моргания) -->
+            <g class="blink">
+                <!-- Левый глаз -->
+                <ellipse cx="115" cy="125" rx="18" ry="22" fill="#4da6ff" />
+                <ellipse cx="115" cy="125" rx="10" ry="18" fill="#1a1a1a" />
+                <circle cx="110" cy="115" r="5" fill="white" />
+                <circle cx="118" cy="130" r="2" fill="white" />
+                
+                <!-- Правый глаз -->
+                <ellipse cx="185" cy="125" rx="18" ry="22" fill="#4da6ff" />
+                <ellipse cx="185" cy="125" rx="10" ry="18" fill="#1a1a1a" />
+                <circle cx="180" cy="115" r="5" fill="white" />
+                <circle cx="188" cy="130" r="2" fill="white" />
+            </g>
+
+            <!-- Усы -->
+            <path d="M 120 160 L 70 150 M 120 168 L 60 165 M 120 175 L 70 180" stroke="#888" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <path d="M 180 160 L 230 150 M 180 168 L 240 165 M 180 175 L 230 180" stroke="#888" stroke-width="2" stroke-linecap="round" fill="none"/>
+
+            <!-- ШАПКА (Аксессуар) -->
+            <g id="acc-hat" class="accessory">
+                <path d="M 85 90 Q 150 30 215 90 L 215 100 Q 150 80 85 100 Z" fill="#ff4d4d" />
+                <circle cx="150" cy="50" r="15" fill="#fff" />
+            </g>
+
+            <!-- ОЧКИ (Аксессуар) -->
+            <g id="acc-glasses" class="accessory">
+                <circle cx="115" cy="125" r="25" fill="none" stroke="#1a1a1a" stroke-width="4"/>
+                <circle cx="185" cy="125" r="25" fill="none" stroke="#1a1a1a" stroke-width="4"/>
+                <path d="M 140 125 L 160 125" stroke="#1a1a1a" stroke-width="4"/>
+                <path d="M 90 125 L 70 115" stroke="#1a1a1a" stroke-width="4"/>
+                <path d="M 210 125 L 230 115" stroke="#1a1a1a" stroke-width="4"/>
+                <path d="M 100 120 Q 115 110 130 120" stroke="#fff" stroke-width="2" fill="none" opacity="0.5"/>
+                <path d="M 170 120 Q 185 110 200 120" stroke="#fff" stroke-width="2" fill="none" opacity="0.5"/>
+            </g>
+        </svg>
+    </div>
+
+    <div class="controls">
+        <button onclick="feedCat()" title="Покормить">🍖</button>
+        <button onclick="playCat()" title="Поиграть">🎾</button>
+        <button onclick="cleanPoop()" title="Убрать">🧹</button>
+        <button onclick="petCat()" title="Погладить">✋</button>
+    </div>
+
+    <div class="shop">
+        <button onclick="buyItem('hat', 30)" id="btn-hat">🧢 Шапка (30)</button>
+        <button onclick="buyItem('glasses', 50)" id="btn-glasses">🕶️ Очки (50)</button>
+        <button onclick="buyItem('house', 100)" id="btn-house">🏠 Домик (100)</button>
+    </div>
+
+    <!-- Экран смерти -->
+    <div id="death-screen">
+        <h1>R.I.P.</h1>
+        <p style="color:white; font-size: 20px;">Сара ушла в кошачий рай...</p>
+        <p style="color:#ccc;">Попробуй кормить её чаще!</p>
+        <button onclick="location.reload()" style="margin-top: 20px; padding: 15px 30px; font-size: 18px;">Начать заново</button>
+    </div>
+</div>
+
+<script>
+    // --- НАСТРОЙКИ БАЛАНСА (Тут меняем скорость голода) ---
+    const HUNGER_TICK_RATE = 10000; // Каждые 10 секунд голод падает на 1 (было 3 сек)
+    const CLEAN_TICK_RATE = 15000;  // Каждые 15 секунд чистота падает на 1
+
+    // Состояние игры
+    let hunger = 100;
+    let clean = 100;
+    let coins = 0;
+    let isDead = false;
+    let inventory = { hat: false, glasses: false, house: false };
+    
+    // 40 реплик
+    const phrases = [
+        "Мяу! Ты вернулся!", "Я самая красивая кошка.", "Мур-мур-мур...", "Почеши мне шейку!",
+        "Я вижу птичку в окне.", "Мне скучно, давай играть!", "Этот домик такой уютный.",
+        "Не забудь убрать за мной!", "Я требую вкусняшку!", "Ты сегодня долго спал.",
+        "Я люблю тебя, человек.", "У меня пушистый хвост.", "Где моя любимая мышка?",
+        "Я королева этой комнаты.", "Мяу! (Покорми меня)", "Сними эту шапку, я хочу очки!",
+        "Я вижу привидение... шучу.", "Погладь меня за ушком.", "Я хочу спать в твоей кровати.",
+        "Дай мне лакомство!", "Я немного устала.", "Ты лучший хозяин!", "Убери этот запах!",
+        "Я хочу на ручки.", "Почему ты не обращаешь на меня внимания?", "Я готова к подвигам!",
+        "Мой носик холодный.", "Мне снилась рыба.", "Я уронила вазу, извини.",
+        "Дай мне свою руку.", "Я наблюдаю за тобой.", "Ты не забыл купить корм?",
+        "Я хочу новую игрушку.", "Мяу-мяу!", "Я спрятала твой носок.", "Дай мне воды.",
+        "Я хочу спать.", "У меня хорошее настроение!", "Я люблю этот домик.", "Мур!"
+    ];
+
+    // Интервалы
+    setInterval(() => {
+        if (isDead) return;
+        hunger = Math.max(0, hunger - 1);
+        updateUI();
+        if (hunger === 0) die();
+    }, HUNGER_TICK_RATE);
+
+    setInterval(() => {
+        if (isDead) return;
+        clean = Math.max(0, clean - 1);
+        if (clean < 40) document.getElementById('poop').style.display = 'block';
+        updateUI();
+    }, CLEAN_TICK_RATE);
+
+    setInterval(() => {
+        if (isDead) return;
+        if (Math.random() > 0.6) sayPhrase();
+    }, 7000);
+
+    function sayPhrase() {
+        const randomIndex = Math.floor(Math.random() * phrases.length);
+        document.getElementById('speech-bubble').innerText = phrases[randomIndex];
+    }
+
+    function updateUI() {
+        document.getElementById('bar-hunger').style.width = hunger + '%';
+        document.getElementById('bar-clean').style.width = clean + '%';
+        document.getElementById('coins').innerText = coins;
+        
+        // Меняем цвет шкалы голода, если она низкая
+        if (hunger < 30) {
+            document.getElementById('bar-hunger').style.background = '#ff0000';
+            document.getElementById('cat-svg').style.filter = 'drop-shadow(0px 10px 15px rgba(255,0,0,0.5)) grayscale(50%)';
+        } else {
+            document.getElementById('bar-hunger').style.background = 'linear-gradient(90deg, #ff8a8a, #ff4d4d)';
+            document.getElementById('cat-svg').style.filter = 'drop-shadow(0px 10px 15px rgba(0,0,0,0.3))';
+        }
+    }
+
+    function feedCat() {
+        if (isDead) return;
+        hunger = Math.min(100, hunger + 25);
+        clean = Math.max(0, clean - 5); // Немного пачкается
+        coins += 5;
+        document.getElementById('speech-bubble').innerText = "Ммм, как вкусно! Спасибо! 😋";
+        updateUI();
+    }
+
+    function playCat() {
+        if (isDead) return;
+        if (hunger < 20) {
+            document.getElementById('speech-bubble').innerText = "Я слишком голодна для игр... 😿";
+            return;
+        }
+        hunger = Math.max(0, hunger - 5);
+        clean = Math.max(0, clean - 10);
+        coins += 10;
+        document.getElementById('speech-bubble').innerText = "Ура! Лови меня! 🎾";
+        document.getElementById('cat-svg').style.transform = 'scale(1.1) translateY(-10px)';
+        setTimeout(() => document.getElementById('cat-svg').style.transform = 'scale(1)', 300);
+        updateUI();
+    }
+
+    function petCat() {
+        if (isDead) return;
+        coins += 2;
+        document.getElementById('speech-bubble').innerText = "Мур-мур-мур... ❤️";
+        updateUI();
+    }
+
+    function cleanPoop() {
+        if (isDead) return;
+        document.getElementById('poop').style.display = 'none';
+        clean = 100;
+        coins += 5;
+        document.getElementById('speech-bubble').innerText = "Наконец-то чисто! 🧹";
+        updateUI();
+    }
+
+    function buyItem(item, price) {
+        if (isDead || inventory[item]) return;
+        if (coins >= price) {
+            coins -= price;
+            inventory[item] = true;
+            document.getElementById('btn-' + item).style.opacity = '0.5';
+            
+            if (item === 'hat') document.getElementById('acc-hat').classList.add('active');
+            if (item === 'glasses') document.getElementById('acc-glasses').classList.add('active');
+            if (item === 'house') {
+                document.getElementById('room').style.background = 'linear-gradient(180deg, #a1c4fd 0%, #c2e9fb 60%, #d4a373 60%, #d4a373 100%)';
+                document.getElementById('speech-bubble').innerText = "Ого! Ты купил мне целый домик! 🏠";
+            }
+            updateUI();
+        } else {
+            document.getElementById('speech-bubble').innerText = "Не хватает монеток! Поиграй со мной или покорми.";
+        }
+    }
+
+    function die() {
+        isDead = true;
+        document.getElementById('death-screen').style.display = 'flex';
+        document.getElementById('speech-bubble').innerText = "...";
+        document.querySelectorAll('.controls button, .shop button').forEach(b => b.disabled = true);
+    }
+
+    // Инициализация
+    updateUI();
+    setTimeout(sayPhrase, 1000);
+</script>
+</body>
+</html>
